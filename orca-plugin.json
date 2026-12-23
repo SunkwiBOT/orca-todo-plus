@@ -1,0 +1,512 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "todo-plus",
+  "name": "Todo+ for Orca",
+  "version": "1.0.0",
+  "description": "Todo files in color, with shortcuts, archive, time tracking and statistics, plus a panel for the TODO comments in your code. An unofficial port of the VS Code extension Todo+.",
+  "author": {
+    "name": "Sunkwi",
+    "url": "https://github.com/SunkwiBOT"
+  },
+  "repository": "https://github.com/SunkwiBOT/orca-todo-plus",
+  "homepage": "https://github.com/SunkwiBOT/orca-todo-plus",
+  "license": "MIT",
+  "icon": "icon.png",
+  "cover": {
+    "path": "docs/cover.png",
+    "alt": "A todo file in color, with projects, pending, done and cancelled todos, and colored tags"
+  },
+  "screenshots": [
+    {
+      "path": "docs/panel.png",
+      "alt": "A todo file open in Orca, beside the panel that lists the TODO, FIXME and NOTE comments of the project",
+      "caption": "A todo file and the code comments panel"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.257"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker/worker.ts",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "todo",
+        "title": "Todo+",
+        "extensions": [
+          ".todo",
+          ".todos",
+          ".task",
+          ".tasks",
+          ".taskpaper"
+        ],
+        "filenames": [
+          "TODO",
+          "TODOS",
+          "todolist.txt"
+        ],
+        "entry": "src/editor/main.ts",
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "isolated"
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "todo",
+        "title": "New todo file",
+        "extension": ".todo",
+        "template": "templates/new.todo"
+      }
+    ],
+    "panels": [
+      {
+        "id": "todos",
+        "title": "Todo+",
+        "icon": "check",
+        "entry": "src/panel/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "todo.open",
+        "title": "Todo: Open",
+        "when": "workspace"
+      }
+    ],
+    "settings": [
+      {
+        "key": "symbols.box",
+        "title": "Pending symbol",
+        "description": "Put before new todos. Every supported symbol is always recognized.",
+        "type": "string",
+        "default": "☐",
+        "enum": [
+          "☐",
+          "-",
+          "❍",
+          "❑",
+          "■",
+          "⬜",
+          "□",
+          "▪",
+          "▫",
+          "–",
+          "—",
+          "≡",
+          "→",
+          "›",
+          "[]",
+          "[ ]"
+        ]
+      },
+      {
+        "key": "symbols.done",
+        "title": "Done symbol",
+        "type": "string",
+        "default": "✔",
+        "enum": [
+          "✔",
+          "✓",
+          "☑",
+          "+",
+          "[x]",
+          "[X]",
+          "[+]",
+          "-"
+        ]
+      },
+      {
+        "key": "symbols.cancelled",
+        "title": "Cancelled symbol",
+        "description": "For TaskPaper files, set the three symbols to \"-\".",
+        "type": "string",
+        "default": "✘",
+        "enum": [
+          "✘",
+          "x",
+          "X",
+          "[-]",
+          "-"
+        ]
+      },
+      {
+        "key": "indentation",
+        "title": "Indentation",
+        "description": "Used by Tab, and by the archive when the file has no indentation yet.",
+        "type": "string",
+        "default": "2",
+        "enum": [
+          "2",
+          "4",
+          "tab"
+        ],
+        "enumLabels": [
+          "2 spaces",
+          "4 spaces",
+          "Tab"
+        ]
+      },
+      {
+        "key": "tags.names",
+        "title": "Special tags",
+        "description": "Tags drawn as colored labels, separated by commas.",
+        "type": "string",
+        "default": "critical, high, low, today",
+        "maxLength": 500
+      },
+      {
+        "key": "formatting.enabled",
+        "title": "Format text",
+        "description": "Draw *bold*, _italic_, ~strikethrough~ and `code`.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "archive.name",
+        "title": "Archive name",
+        "description": "The project finished todos are moved to.",
+        "type": "string",
+        "default": "Archive",
+        "maxLength": 60
+      },
+      {
+        "key": "archive.remove.emptyProjects",
+        "title": "Remove empty projects when archiving",
+        "description": "A project that still holds a pending todo or a note is always kept.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "archive.remove.emptyLines",
+        "title": "Empty lines kept in a row when archiving",
+        "description": "-1 keeps them all.",
+        "type": "integer",
+        "default": 1,
+        "minimum": -1,
+        "maximum": 100
+      },
+      {
+        "key": "archive.project.enabled",
+        "title": "Add @project to archived todos",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "archive.project.separator",
+        "title": "Separator between nested projects",
+        "description": "As in @project(Website.Header).",
+        "type": "string",
+        "default": ".",
+        "maxLength": 10
+      },
+      {
+        "key": "archive.sortByDate",
+        "title": "Sort newly archived todos by date",
+        "description": "Latest first.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "timekeeping.created.enabled",
+        "title": "Add @created to new todos",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "timekeeping.created.time",
+        "title": "Write the date in @created",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "timekeeping.created.format",
+        "title": "@created date format",
+        "description": "Year YYYY or YY, month MM, day DD, hour HH (or hh with A for AM/PM), minutes mm, seconds ss. Put other words in [brackets].",
+        "type": "string",
+        "default": "YY-MM-DD HH:mm",
+        "maxLength": 60
+      },
+      {
+        "key": "timekeeping.started.time",
+        "title": "Write the date in @started",
+        "description": "Needed by the timer and @lasted.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "timekeeping.started.format",
+        "title": "@started date format",
+        "description": "Year YYYY or YY, month MM, day DD, hour HH (or hh with A for AM/PM), minutes mm, seconds ss. Put other words in [brackets].",
+        "type": "string",
+        "default": "YY-MM-DD HH:mm",
+        "maxLength": 60
+      },
+      {
+        "key": "timekeeping.finished.enabled",
+        "title": "Add @done and @cancelled",
+        "description": "Always added to started todos, and when one symbol is used for everything.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "timekeeping.finished.time",
+        "title": "Write the date in @done and @cancelled",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "timekeeping.finished.format",
+        "title": "@done and @cancelled date format",
+        "description": "Year YYYY or YY, month MM, day DD, hour HH (or hh with A for AM/PM), minutes mm, seconds ss. Put other words in [brackets].",
+        "type": "string",
+        "default": "YY-MM-DD HH:mm",
+        "maxLength": 60
+      },
+      {
+        "key": "timekeeping.elapsed.enabled",
+        "title": "Add @lasted and @wasted",
+        "description": "The time between start and finish.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "timekeeping.elapsed.format",
+        "title": "@lasted and @wasted format",
+        "type": "string",
+        "default": "short-compact",
+        "enum": [
+          "long",
+          "short",
+          "short-compact",
+          "clock",
+          "seconds",
+          "hours"
+        ],
+        "enumLabels": [
+          "1 hour 30 minutes",
+          "1h 30m",
+          "1h30m",
+          "1:30:00",
+          "5400",
+          "1h (hours only)"
+        ]
+      },
+      {
+        "key": "timekeeping.estimate.format",
+        "title": "Estimate format",
+        "description": "Used by the [est] values in statistics.",
+        "type": "string",
+        "default": "short-compact",
+        "enum": [
+          "long",
+          "short",
+          "short-compact",
+          "clock",
+          "seconds",
+          "hours"
+        ],
+        "enumLabels": [
+          "1 hour 30 minutes",
+          "1h 30m",
+          "1h30m",
+          "1:30:00",
+          "5400",
+          "1h (hours only)"
+        ]
+      },
+      {
+        "key": "timer.enabled",
+        "title": "Show the timer",
+        "description": "Runs for the first started todo, and counts down when it has an estimate.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "statistics.project.enabled",
+        "title": "Show statistics next to projects",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "statistics.project.text",
+        "title": "Project statistics",
+        "description": "[pending] becomes the number of pending todos. Also: [done], [cancelled], [finished], [all], [percentage], [projects], [comments] (notes), [tags], [est] (time left), [est-total], [est-finished], [est-finished-percentage], [lasted], [wasted] and [elapsed].",
+        "type": "string",
+        "default": "([pending]) [est]",
+        "maxLength": 200
+      },
+      {
+        "key": "statistics.file.enabled",
+        "title": "Show file statistics",
+        "description": "At the bottom of the editor.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "statistics.file.ignoreArchive",
+        "title": "Leave the archive out of file statistics",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "statistics.file.text",
+        "title": "File statistics",
+        "description": "Same values as project statistics.",
+        "type": "string",
+        "default": "✔ [finished]/[all] ([percentage]%)",
+        "maxLength": 200
+      },
+      {
+        "key": "statistics.file.details",
+        "title": "File statistics details",
+        "description": "Shown on hover.",
+        "type": "string",
+        "default": "[pending] Pending - [done] Done - [cancelled] Cancelled",
+        "maxLength": 200
+      },
+      {
+        "key": "colors.done",
+        "title": "Done color",
+        "description": "Any CSS color. Empty uses the color made for the current theme.",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#a6e22e"
+      },
+      {
+        "key": "colors.cancelled",
+        "title": "Cancelled color",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#f92672"
+      },
+      {
+        "key": "colors.code",
+        "title": "Code color",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#fd971f"
+      },
+      {
+        "key": "colors.comment",
+        "title": "Note color",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#8f8a78"
+      },
+      {
+        "key": "colors.project",
+        "title": "Project color",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#66d9ef"
+      },
+      {
+        "key": "colors.projectStatistics",
+        "title": "Project statistics color",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#4694a3"
+      },
+      {
+        "key": "colors.tag",
+        "title": "Tag color",
+        "type": "string",
+        "default": "",
+        "maxLength": 60,
+        "placeholder": "#e6db74"
+      },
+      {
+        "key": "colors.tags.background",
+        "title": "Special tag backgrounds",
+        "description": "One color per special tag, separated by commas.",
+        "type": "string",
+        "default": "#e54545, #e59f45, #e5d145, #ae81ff",
+        "maxLength": 500
+      },
+      {
+        "key": "colors.tags.foreground",
+        "title": "Special tag text colors",
+        "type": "string",
+        "default": "#000000, #000000, #000000, #000000",
+        "maxLength": 500
+      },
+      {
+        "key": "file.name",
+        "title": "Name of the file \"Todo: Open\" creates",
+        "type": "string",
+        "default": "TODO",
+        "maxLength": 100
+      },
+      {
+        "key": "file.defaultContent",
+        "title": "Content of the file \"Todo: Open\" creates",
+        "type": "string",
+        "default": "Todo:\n  ☐ Item\n",
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "key": "file.exclude",
+        "title": "Folders left out of the panel",
+        "description": "Separated by commas. Hidden folders are always left out.",
+        "type": "string",
+        "default": "_output, bower_components, build, dist, node_modules, out, output, release, releases, static, target, third_party, vendor, venv",
+        "maxLength": 2000
+      },
+      {
+        "key": "embedded.types",
+        "title": "Comment types",
+        "description": "Code comments listed in the panel, separated by commas.",
+        "type": "string",
+        "default": "TODO, FIXME, FIX, BUG, UGLY, HACK, NOTE, IDEA, REVIEW, DEBUG, OPTIMIZE",
+        "maxLength": 500
+      },
+      {
+        "key": "embedded.ignoreCase",
+        "title": "Find lowercase comment types too",
+        "description": "Also lists comments such as \"// note that…\".",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "embedded.groupByType",
+        "title": "Group comments by type",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "embedded.groupByFile",
+        "title": "Group comments by file",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "embedded.wholeLine",
+        "title": "Show the whole line of comments",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  }
+}

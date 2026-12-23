@@ -1,0 +1,18 @@
+{
+  "name": "orca-todo-plus",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build:vendor": "bun scripts/build-vendor.ts"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "node-diff3": "^4.0.0"
+  }
+}
